@@ -1,3 +1,10 @@
+nav (5.19.2-1+deb12u3) UNRELEASED; urgency=medium
+
+  * Fix debconf config script failing on every upgrade ("nav failed to
+    preconfigure, with exit status 1").
+
+ -- Morten Brekkevold <morten.brekkevold@sikt.no>  Wed, 21 Oct 2026 08:37:11 +0000
+
 nav (5.19.2-1+deb12u2) bookworm; urgency=medium
 
   * Rebuild to pick up certifi >= 2026.10.19 and pip >= 26.2.2 in the
