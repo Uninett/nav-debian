@@ -37,9 +37,9 @@ override_dh_virtualenv:
 	npm install
 	npm run build:sass
 
-	# docs deps live in the 'docs' PEP 735 dependency-group (build-time only),
-	# so install them with uv's --group; ldap and gammu are real extras.
-	dh_virtualenv --pip-tool /usr/local/bin/uv-pip --extras ldap,gammu --requirements /dev/null --extra-pip-arg="--group=docs" --extra-pip-arg="-cconstraints.txt" --extra-pip-arg "setuptools>=50.2.0" $(addprefix --extra-pip-arg=,$(UV_COOLDOWN_EXEMPTIONS))
+	# ldap and gammu are real extras. The docs deps live in the 'docs' PEP 735
+	# dependency-group, which only the docs venv below needs.
+	dh_virtualenv --pip-tool /usr/local/bin/uv-pip --extras ldap,gammu --requirements /dev/null --extra-pip-arg="-cconstraints.txt" --extra-pip-arg "setuptools>=50.2.0" $(addprefix --extra-pip-arg=,$(UV_COOLDOWN_EXEMPTIONS))
 
 	# Replace Debian's patched pip (which requires system python3-pip) with upstream pip
 	/usr/local/bin/uv pip install --reinstall --python $(DEBIAN_ROOT)/opt/venvs/nav/bin/python $(UV_COOLDOWN_EXEMPTIONS) pip
