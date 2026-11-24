@@ -4,6 +4,8 @@ nav (5.19.2-1+deb12u3) UNRELEASED; urgency=medium
     preconfigure, with exit status 1").
   * Enable config script tracing with DEBCONF_DEBUG=developer instead of
     DPKG_DEBUG, which dpkg itself parses as a debug mask.
+  * Build the documentation with a separate virtualenv, so that the command
+    output embedded in it is no longer replaced by error messages.
 
  -- Morten Brekkevold <morten.brekkevold@sikt.no>  Wed, 21 Oct 2026 08:37:11 +0000
 
