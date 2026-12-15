@@ -1,3 +1,11 @@
+nav (5.19.3-1+deb12u2) bookworm; urgency=high
+
+  * Make the NAV virtualenv prefer its own zope.interface over the one
+    from python3-zope.interface. The older Debian version was shadowing
+    it, which stopped ipdevpoll from starting with Twisted 26.10.
+
+ -- Morten Brekkevold <morten.brekkevold@sikt.no>  Tue, 15 Dec 2026 09:29:17 +0000
+
 nav (5.19.3-1+deb12u1) bookworm; urgency=high
 
   * New upstream release, which fixes a remote execution vulnerability  where

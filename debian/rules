@@ -69,6 +69,13 @@ override_dh_virtualenv:
 	# consider many of the baser requirements to already be satisfied by
 	# the build system.
 	sed -ie 's/^include-system-site-packages.*/include-system-site-packages = true/' $(DEBIAN_ROOT)/opt/venvs/nav/pyvenv.cfg
+	# Debian's python3-zope.interface ships an nspkg .pth that claims the
+	# zope namespace at startup. That would shadow the venv's newer
+	# zope.interface. Importing the venv's zope from a venv .pth first wins,
+	# because the venv's site-packages are processed before the system ones.
+	for sitedir in $(DEBIAN_ROOT)/opt/venvs/nav/lib/python3*/site-packages; do \
+	  echo 'import zope' > $$sitedir/nav-venv-zope-first.pth; \
+	done
 
 override_dh_strip:
 	dh_strip --exclude=/site-packages/
