@@ -1,4 +1,4 @@
-nav (5.19.3-1+deb12u1) UNRELEASED; urgency=medium
+nav (5.19.3-1+deb12u1) bookworm; urgency=high
 
   * New upstream release, which fixes a remote execution vulnerability  where
     a logged-in user, or a link followed by a logged-in user, could store a
@@ -18,7 +18,7 @@ nav (5.19.3-1+deb12u1) UNRELEASED; urgency=medium
   * Backport the new navdf --output option from upstream, to list management
     IP addresses instead of, or in addition to, sysnames (Uninett/nav#4365).
 
- -- Morten Brekkevold <morten.brekkevold@sikt.no>  Wed, 21 Oct 2026 08:37:11 +0000
+ -- Morten Brekkevold <morten.brekkevold@sikt.no>  Tue, 15 Dec 2026 07:31:57 +0000
 
 nav (5.19.2-1+deb12u2) bookworm; urgency=medium
 
