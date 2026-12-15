@@ -22,6 +22,12 @@ UV_COOLDOWN_EXEMPTIONS = \
 	--exclude-newer-package=certifi=2026-10-21T00:00:00Z \
 	--exclude-newer-package=pip=2026-10-21T00:00:00Z
 
+# The docs embed the output of NAV's programs, so building them must run those
+# programs. The packaged venv's scripts can't run before the package is
+# installed, as dh_virtualenv points their shebangs at /opt/venvs/nav. So the
+# docs are built with a throwaway venv instead.
+DOCS_VENV = $(CURDIR)/debian/docs-venv
+
 %:
 	dh $@ --with quilt --with systemd --with python-virtualenv
 
@@ -31,16 +37,20 @@ override_dh_virtualenv:
 	npm install
 	npm run build:sass
 
-	# docs deps live in the 'docs' PEP 735 dependency-group (build-time only),
-	# so install them with uv's --group; ldap and gammu are real extras.
-	dh_virtualenv --pip-tool /usr/local/bin/uv-pip --extras ldap,gammu --requirements /dev/null --extra-pip-arg="--group=docs" --extra-pip-arg="-cconstraints.txt" --extra-pip-arg "setuptools>=50.2.0" $(addprefix --extra-pip-arg=,$(UV_COOLDOWN_EXEMPTIONS))
+	# ldap and gammu are real extras. The docs deps live in the 'docs' PEP 735
+	# dependency-group, which only the docs venv below needs.
+	dh_virtualenv --pip-tool /usr/local/bin/uv-pip --extras ldap,gammu --requirements /dev/null --extra-pip-arg="-cconstraints.txt" --extra-pip-arg "setuptools>=50.2.0" $(addprefix --extra-pip-arg=,$(UV_COOLDOWN_EXEMPTIONS))
 
 	# Replace Debian's patched pip (which requires system python3-pip) with upstream pip
 	/usr/local/bin/uv pip install --reinstall --python $(DEBIAN_ROOT)/opt/venvs/nav/bin/python $(UV_COOLDOWN_EXEMPTIONS) pip
 	# Fix shebangs: uv writes the build-time path, but dh-virtualenv expects /opt/venvs/nav/...
 	sed -i '1s|#!$(DEBIAN_ROOT)/opt/venvs/nav/|#!/opt/venvs/nav/|' $(DEBIAN_ROOT)/opt/venvs/nav/bin/pip*
 
-	$(DEBIAN_ROOT)/opt/venvs/nav/bin/python $(DEBIAN_ROOT)/opt/venvs/nav/bin/sphinx-build doc/ doc/_build/html
+	/usr/local/bin/uv venv --clear --python /usr/bin/python3 $(DOCS_VENV)
+	/usr/local/bin/uv pip install --python $(DOCS_VENV)/bin/python --link-mode copy --group=docs -cconstraints.txt $(UV_COOLDOWN_EXEMPTIONS) .
+	# Keep Python warnings, like the one about a missing db.conf, out of the
+	# embedded command output.
+	PATH=$(DOCS_VENV)/bin:$$PATH PYTHONWARNINGS=ignore $(DOCS_VENV)/bin/sphinx-build doc/ doc/_build/html
 	dh_installdocs doc/_build/html
 	dh_installdocs NOTES.rst
 	dh_installchangelogs CHANGELOG.md HISTORY

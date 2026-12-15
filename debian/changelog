@@ -1,8 +1,30 @@
-nav (5.19.2-1+deb13u2) trixie; urgency=high
+nav (5.19.3-1+deb13u2) UNRELEASED; urgency=high
 
   * Repackaged for Debian Trixie.
 
  -- Morten Brekkevold <morten.brekkevold@sikt.no>  Wed, 21 Oct 2026 08:07:35 +0000
+
+nav (5.19.3-1+deb12u1) bookworm; urgency=high
+
+  * New upstream release, which fixes a remote execution vulnerability  where
+    a logged-in user, or a link followed by a logged-in user, could store a
+    crafted status page filter that ran arbitrary code on the NAV server when
+    the status page was opened.  Saved status filters are now stored as plain
+    data, and filters saved by earlier versions are ignored, with a warning on
+    the status page for users who had one; see the release notes for the
+    behaviour change this implies.  (GHSA-g2c8-9m3p-28mr)
+  * Fix debconf config script failing on every upgrade ("nav failed to
+    preconfigure, with exit status 1").
+  * Enable config script tracing with DEBCONF_DEBUG=developer instead of
+    DPKG_DEBUG, which dpkg itself parses as a debug mask.
+  * Build the documentation with a separate virtualenv, so that the command
+    output embedded in it is no longer replaced by error messages.
+  * Stop shipping Sphinx and the other documentation build tools in the
+    bundled virtualenv.
+  * Backport the new navdf --output option from upstream, to list management
+    IP addresses instead of, or in addition to, sysnames (Uninett/nav#4365).
+
+ -- Morten Brekkevold <morten.brekkevold@sikt.no>  Tue, 15 Dec 2026 07:31:57 +0000
 
 nav (5.19.2-1+deb12u2) bookworm; urgency=medium
 
